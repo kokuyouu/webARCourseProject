@@ -5,23 +5,29 @@ import * as account from "./account.js";
 
 const el = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
-  key = "kontur.guest.v1",
-  fragments = ["7", "2", "9", "4", "6"];
+  key = "kontur.guest.v1";
 const valid = (ids) =>
   new Set(
     stations
       .map((s) => s.id)
       .filter((id) => Array.isArray(ids) && ids.includes(id)),
   );
+function newCode() {
+  return String(Math.floor(Math.random() * 100000)).padStart(5, "0");
+}
 function loadGuest() {
   try {
-    return valid(JSON.parse(localStorage.getItem(key)));
-  } catch {
-    return new Set();
-  }
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved) && saved.length)
+      return { completed: valid(saved), code: "72946" };
+    if (typeof saved?.code === "string" && /^[0-9]{5}$/.test(saved.code))
+      return { completed: valid(saved.completed), code: saved.code };
+  } catch {}
+  return { completed: new Set(), code: newCode() };
 }
 let guest = loadGuest(),
   practice = new Set(),
+  practiceCode = newCode(),
   remote = new Set(),
   demo = false,
   active = null,
@@ -41,10 +47,19 @@ function notify(text) {
     toastTimer = setTimeout(() => (el("message").textContent = ""), 6500);
 }
 function completed() {
-  return demo ? practice : account.username ? remote : guest;
+  return demo ? practice : account.username ? remote : guest.completed;
+}
+function routeCode() {
+  if (demo) return practiceCode;
+  if (!account.username) return guest.code;
+  let hash = 2166136261;
+  for (const ch of account.username)
+    hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+  return String((hash >>> 0) % 100000).padStart(5, "0");
 }
 function route() {
   const done = completed();
+  const fragments = routeCode();
   el("count").textContent = (demo ? "Демо · " : "") + done.size + " / 5";
   el("profile").textContent = account.username || "Профиль";
   el("coreStatus").textContent =
@@ -131,7 +146,7 @@ function controls() {
   if (solved)
     el("hint").textContent =
       "Модуль восстановлен. Фрагмент ключа — " +
-      fragments[stations.indexOf(active)] +
+      routeCode()[stations.indexOf(active)] +
       ".";
 }
 function station(s) {
@@ -241,13 +256,16 @@ async function saveWin() {
   try {
     if (!demo && account.username) {
       remote = valid((await account.progress("PUT", active.id)).completed);
+    } else if (demo) {
+      practice.add(active.id);
     } else {
-      const next = new Set(completed()).add(active.id);
-      if (demo) practice = next;
-      else {
-        localStorage.setItem(key, JSON.stringify([...next]));
-        guest = next;
-      }
+      const latest = loadGuest();
+      latest.completed.add(active.id);
+      localStorage.setItem(
+        key,
+        JSON.stringify({ completed: [...latest.completed], code: latest.code }),
+      );
+      guest = latest;
     }
     notify(
       completed().size === 5
@@ -279,7 +297,7 @@ function finale() {
   const b = document.createElement("button");
   b.textContent = "Запустить ядро";
   b.onclick = () => {
-    if (input.value !== fragments.join(""))
+    if (input.value !== routeCode())
       return notify("Ключ не совпал. Сверь порядок фрагментов.");
     notify("");
     display.set("final", 0x72ffac, {});
@@ -365,12 +383,14 @@ el("reset").onclick = async () => {
     return;
   sleepUI(true);
   try {
-    if (demo) practice.clear();
-    else if (account.username)
+    if (demo) {
+      practice.clear();
+      practiceCode = newCode();
+    } else if (account.username)
       remote = valid((await account.progress("DELETE")).completed);
     else {
       localStorage.removeItem(key);
-      guest.clear();
+      guest = { completed: new Set(), code: newCode() };
     }
     route();
   } catch {

@@ -19,7 +19,7 @@ const box = (g, c, x, y, z, w, h, d) =>
   part(g, new T.BoxGeometry(w, h, d), c, x, y, z);
 const ring = (g, c, r, t, z, arc = Math.PI * 2) =>
   part(g, new T.TorusGeometry(r, t, 10, 72, arc), c, 0, 0, z, true);
-function assembly(id, color) {
+function assembly(id, color, state) {
   const group = new T.Group(),
     dial = new T.Group(),
     lamps = [];
@@ -95,8 +95,10 @@ function assembly(id, color) {
       dial.add(...[...group.children]);
       group.add(dial);
       box(dial, color, 0, 0, 0.03, 0.68, 0.58, 0.16);
-      for (let i = -1; i <= 1; i++)
-        box(dial, gold, 0.37 * i, 0, -0.24, 0.17, 0.63, 0.09);
+      for (let i = 0; i < state.contacts; i++) {
+        const x = (i - (state.contacts - 1) / 2) * 0.37;
+        box(dial, gold, x, 0, -0.24, 0.17, 0.63, 0.09);
+      }
     }
   }
   return { group, dial, lamps };
@@ -146,7 +148,7 @@ export class Display {
     }
     this.id = id;
     this.state = state;
-    this.model = assembly(id, color);
+    this.model = assembly(id, color, state);
     this.anchor.add(this.model.group);
   }
   preview() {
@@ -202,9 +204,10 @@ export class Display {
     if (this.id === "memory")
       dial.rotation.y += (Number(s.flipped) * Math.PI - dial.rotation.y) * 0.14;
     lamps.forEach((lamp, i) => {
+      const pulsing = this.id === "core" && i === s.channel;
       const bright =
         this.id === "core"
-          ? i === 1
+          ? pulsing
             ? (1 + Math.sin(t * 4)) * 0.9
             : 0.08
           : s.playback === i
@@ -212,9 +215,7 @@ export class Display {
             : 0.02;
       lamp.material.emissive.copy(lamp.material.color);
       lamp.material.emissiveIntensity = bright;
-      lamp.scale.setScalar(
-        this.id === "core" && i === 1 ? 1 + bright * 0.2 : 1,
-      );
+      lamp.scale.setScalar(pulsing ? 1 + bright * 0.2 : 1);
     });
     this.renderer.render(this.scene, this.camera);
   }

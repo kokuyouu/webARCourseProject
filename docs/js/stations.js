@@ -45,16 +45,26 @@ export const stations = [
     controls: ["Канал 1", "Канал 2", "Канал 3"],
   },
 ];
+const randomIndex = (count) => Math.floor(Math.random() * count);
+
 export function initial(id) {
-  return {
-    angle: id === "router" ? 2 : 1,
-    flipped: false,
-    pulses: [],
-    sequence: [2, 0, 1, 2],
-    playback: -1,
-    playing: false,
-    shown: false,
-  };
+  switch (id) {
+    case "power":
+    case "router":
+      return { angle: 1 + randomIndex(3) };
+    case "memory":
+      return { flipped: false, contacts: 2 + randomIndex(3) };
+    case "core":
+      return { channel: randomIndex(3) };
+    case "signal":
+      return {
+        pulses: [],
+        sequence: Array.from({ length: 4 }, () => randomIndex(3)),
+        playback: -1,
+        playing: false,
+        shown: false,
+      };
+  }
 }
 export function act(id, action, state) {
   switch (id) {
@@ -68,10 +78,10 @@ export function act(id, action, state) {
       break;
     case "memory":
       if (action === 0) state.flipped = !state.flipped;
-      else return action === 2 && state.flipped ? "win" : "miss";
+      else return action + 1 === state.contacts && state.flipped ? "win" : "miss";
       break;
     case "core":
-      return action === 1 ? "win" : "miss";
+      return action === state.channel ? "win" : "miss";
     case "signal":
       if (action === 0) return "play";
       if (!state.shown || state.playing) return "wait";
