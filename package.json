@@ -1,0 +1,10 @@
+{
+  "name": "webar-course-project",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

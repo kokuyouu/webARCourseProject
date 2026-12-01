@@ -1,4 +1,4 @@
-import * as T from "../vendor/three/three.module.js";
+import * as T from "../lib/three/three.module.min.js";
 const steel = 0x33473c,
   white = 0xf2ffe7,
   gold = 0xffaf55;
