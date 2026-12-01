@@ -1,0 +1,86 @@
+export const stations = [
+  {
+    id: "power",
+    marker: 73,
+    name: "Питание",
+    color: 0x98ffae,
+    code: "PWR",
+    hint: "Совмести разрыв зелёного кольца с белой риской сверху.",
+    controls: ["Поворот −90°", "Поворот +90°", "Замкнуть цепь"],
+  },
+  {
+    id: "signal",
+    marker: 182,
+    name: "Сигнал",
+    color: 0xffbc6b,
+    code: "SIG",
+    hint: "Запомни порядок вспышек трёх ламп слева направо. Затем повтори его кнопками.",
+    controls: ["Показать сигнал", "Лампа 1", "Лампа 2", "Лампа 3"],
+  },
+  {
+    id: "router",
+    marker: 343,
+    name: "Маршрутизатор",
+    color: 0x83baff,
+    code: "NET",
+    hint: "У белых портов сверху и справа нет связи. Поверни медную дорожку так, чтобы соединить оба порта.",
+    controls: ["Повернуть дорожку", "Передать пакет"],
+  },
+  {
+    id: "memory",
+    marker: 691,
+    name: "Память",
+    color: 0xe5a2ff,
+    code: "MEM",
+    hint: "Поверни плату ребром и осмотри обратную сторону. Сколько там золотых контактов?",
+    controls: ["Перевернуть плату", "2 контакта", "3 контакта", "4 контакта"],
+  },
+  {
+    id: "core",
+    marker: 916,
+    name: "Ядро",
+    color: 0xff8076,
+    code: "CPU",
+    hint: "Один из трёх кристаллов пульсирует. Выбери его канал, чтобы изолировать сбой. Каналы идут слева направо.",
+    controls: ["Канал 1", "Канал 2", "Канал 3"],
+  },
+];
+export function initial(id) {
+  return {
+    angle: id === "router" ? 2 : 1,
+    flipped: false,
+    pulses: [],
+    sequence: [2, 0, 1, 2],
+    playback: -1,
+    playing: false,
+    shown: false,
+  };
+}
+export function act(id, action, state) {
+  switch (id) {
+    case "power":
+      if (action === 2) return state.angle === 0 ? "win" : "miss";
+      state.angle = (state.angle + (action === 1 ? 1 : 3)) % 4;
+      break;
+    case "router":
+      if (action === 1) return state.angle === 0 ? "win" : "miss";
+      state.angle = (state.angle + 1) % 4;
+      break;
+    case "memory":
+      if (action === 0) state.flipped = !state.flipped;
+      else return action === 2 && state.flipped ? "win" : "miss";
+      break;
+    case "core":
+      return action === 1 ? "win" : "miss";
+    case "signal":
+      if (action === 0) return "play";
+      if (!state.shown || state.playing) return "wait";
+      if (action - 1 !== state.sequence[state.pulses.length]) {
+        state.pulses = [];
+        return "miss";
+      }
+      state.pulses.push(action - 1);
+      return state.pulses.length === state.sequence.length ? "win" : "next";
+  }
+  return "change";
+}

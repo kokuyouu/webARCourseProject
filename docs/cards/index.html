@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Карточки станций</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 900px;
+      font: 18px/1.4 system-ui;
+      background: #f1f4ea;
+      color: #172019;
+    }
+    nav {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    a {
+      color: inherit;
+    }
+    button {
+      padding: 9px;
+    }
+    article {
+      text-align: center;
+      padding: 36px;
+      background: white;
+      margin: 20px;
+      border: 1px solid #ddd;
+    }
+    img {
+      width: min(76vw, 340px);
+      image-rendering: pixelated;
+    }
+    h2 {
+      font-size: 32px;
+    }
+    small {
+      letter-spacing: 0.08em;
+    }
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    @media print {
+      nav {
+        display: none;
+      }
+      body {
+        background: white;
+      }
+      article {
+        break-after: page;
+        border: 0;
+        margin: 30mm 0 0;
+      }
+      article:last-child {
+        break-after: auto;
+      }
+      img {
+        width: 105mm;
+      }
+    }
+  </style>
+  <nav>
+    <a href="../">← Квест</a
+    ><button onclick="window.print()">Печать карточек</button>
+  </nav>
+  <article>
+    <small>Контур / Взлом системы</small>
+    <h2>Питание</h2>
+    <img src="73.png" alt="Метка станции Питание" />
+    <p>PWR · Станция 1 из 5</p>
+    <p>Открой камеру в квесте и наведи её на квадрат целиком.</p>
+  </article>
+  <article>
+    <small>Контур / Взлом системы</small>
+    <h2>Сигнал</h2>
+    <img src="182.png" alt="Метка станции Сигнал" />
+    <p>SIG · Станция 2 из 5</p>
+    <p>Открой камеру в квесте и наведи её на квадрат целиком.</p>
+  </article>
+  <article>
+    <small>Контур / Взлом системы</small>
+    <h2>Маршрутизатор</h2>
+    <img src="343.png" alt="Метка станции Маршрутизатор" />
+    <p>NET · Станция 3 из 5</p>
+    <p>Открой камеру в квесте и наведи её на квадрат целиком.</p>
+  </article>
+  <article>
+    <small>Контур / Взлом системы</small>
+    <h2>Память</h2>
+    <img src="691.png" alt="Метка станции Память" />
+    <p>MEM · Станция 4 из 5</p>
+    <p>Открой камеру в квесте и наведи её на квадрат целиком.</p>
+  </article>
+  <article>
+    <small>Контур / Взлом системы</small>
+    <h2>Ядро</h2>
+    <img src="916.png" alt="Метка станции Ядро" />
+    <p>CPU · Станция 5 из 5</p>
+    <p>Открой камеру в квесте и наведи её на квадрат целиком.</p>
+  </article>
+</html>

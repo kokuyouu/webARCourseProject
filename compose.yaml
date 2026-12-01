@@ -1,0 +1,78 @@
+name: webar-course
+x-go-env: &db-env
+  DATABASE_URL: postgres://webar:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/webar?sslmode=disable
+x-health: &app-health
+  test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"]
+  interval: 10s
+  timeout: 3s
+  retries: 8
+  start_period: 5s
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: webar
+      POSTGRES_USER: webar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "webar", "-d", "webar"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [private]
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server","--appendonly","yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [private]
+  migrate:
+    build: {context: backend, dockerfile: gateway/Dockerfile}
+    environment: *db-env
+    entrypoint: ["migrate"]
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [private]
+  auth:
+    build: {context: backend, dockerfile: auth/Dockerfile}
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      REFRESH_TTL: ${REFRESH_TTL:-2h}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+    healthcheck: *app-health
+    networks: [private]
+  progress:
+    build: {context: backend, dockerfile: progress/Dockerfile}
+    restart: unless-stopped
+    environment: *db-env
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    healthcheck: *app-health
+    networks: [private]
+  gateway:
+    build: {context: backend, dockerfile: gateway/Dockerfile}
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS}
+      AUTH_URL: http://auth:8080
+      PROGRESS_URL: http://progress:8080
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
+    depends_on: {auth: {condition: service_healthy}, progress: {condition: service_healthy}}
+    healthcheck: *app-health
+    networks: [public,private]
+volumes:
+  pgdata:
+  redisdata:
+networks:
+  public: {}
+  private: {internal: true}

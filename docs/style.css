@@ -1,0 +1,348 @@
+:root {
+  color-scheme: dark;
+  --bg: #101611;
+  --panel: #182119;
+  --line: #384339;
+  --ink: #f3f5e8;
+  --muted: #b0bca9;
+  --lime: #ccfa6c;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+header,
+main {
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 5%;
+}
+header,
+.sectionhead,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+a {
+  color: inherit;
+}
+.brand {
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand i {
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--lime);
+  transform: rotate(45deg);
+}
+.brand span,
+small,
+.label,
+#mode,
+#coreStatus,
+.station-code,
+.sectionhead b {
+  font:
+    12px/1.4 "IBM Plex Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+}
+.brand span,
+small,
+#mode,
+.station-code,
+.footer,
+.intro p,
+.panel p,
+dialog p {
+  color: var(--muted);
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #536051;
+  border-radius: 5px;
+  background: #202a21;
+  color: var(--ink);
+  padding: 10px 15px;
+}
+button:hover,
+a:hover {
+  color: var(--lime);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #aedd6e;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #162305;
+  font-weight: 650;
+}
+.primary:hover {
+  background: #e1ffac;
+  color: #162305;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: 48px 0 36px;
+}
+.intro h1 {
+  font-size: clamp(58px, 7vw, 96px);
+  letter-spacing: -0.07em;
+  line-height: 0.89;
+  margin: 19px 0 22px;
+}
+.intro em {
+  color: var(--lime);
+  font-style: normal;
+}
+.intro p {
+  max-width: 40ch;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.intro .buttons {
+  margin-top: 24px;
+}
+#visual,
+#stage {
+  background-color: #17231a;
+  background-image:
+    linear-gradient(#9dac9820 1px, transparent 1px),
+    linear-gradient(90deg, #9dac9820 1px, transparent 1px);
+  background-size: 30px 30px;
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+#visual {
+  height: 355px;
+  border-radius: 9px;
+}
+#heroScene,
+#viewport,
+#stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+canvas {
+  display: block;
+}
+.label,
+#coreStatus {
+  position: absolute;
+  background: #101710db;
+  color: var(--lime);
+  padding: 5px 9px;
+  z-index: 1;
+  left: 12px;
+  top: 10px;
+}
+#coreStatus {
+  top: auto;
+  bottom: 10px;
+}
+h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.17;
+  letter-spacing: -0.035em;
+}
+.sectionhead {
+  margin: 16px 0;
+}
+.sectionhead h2 {
+  margin: 0;
+}
+.sectionhead b {
+  color: var(--lime);
+}
+#route {
+  border-top: 1px solid var(--line);
+}
+.row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  display: grid;
+  grid-template-columns: 55px 1fr auto;
+  align-items: center;
+  text-align: left;
+  padding: 14px 6px;
+}
+.row b {
+  font-size: 19px;
+  font-weight: 550;
+}
+.row span:last-child {
+  font-size: 14px;
+  color: var(--muted);
+}
+.row.done span:last-child {
+  color: var(--lime);
+}
+.footer {
+  margin: 20px 0 40px;
+  font-size: 14px;
+}
+.footer button {
+  font-size: 13px;
+  background: none;
+}
+.footer a {
+  text-underline-offset: 3px;
+}
+#stage {
+  height: min(52vh, 480px);
+  min-height: 235px;
+  border-radius: 7px;
+}
+#stage video {
+  object-fit: fill;
+}
+#game.cam #stage {
+  background: #111;
+}
+#game.cam #viewport,
+#game.cam video {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.panel {
+  background: var(--panel);
+  padding: 16px 22px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.panel h2 {
+  margin: 3px 0;
+}
+.panel p {
+  margin: 5px 0 14px;
+}
+#message {
+  position: sticky;
+  bottom: 12px;
+  background: #273a29;
+  box-shadow: 0 2px 14px #0004;
+  border-radius: 6px;
+  padding: 10px 15px;
+  z-index: 3;
+}
+#message:empty {
+  display: none;
+}
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: min(410px, 94vw);
+}
+dialog::backdrop {
+  background: #000a;
+}
+dialog label {
+  display: block;
+  margin: 9px 0;
+}
+input {
+  width: 100%;
+  padding: 9px;
+  background: #0e1711;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+dialog h2 {
+  margin: 4px 0;
+}
+#authError {
+  color: #ffbf94;
+}
+@media (max-width: 650px) {
+  header {
+    height: 56px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 22px 0 12px;
+    gap: 18px;
+  }
+  .intro h1 {
+    font-size: 58px;
+  }
+  .intro h1 br {
+    display: none;
+  }
+  .intro h1 em:before {
+    content: " ";
+  }
+  .intro p {
+    margin: 12px 0;
+  }
+  .intro .buttons {
+    margin-top: 13px;
+  }
+  #visual {
+    height: 185px;
+  }
+  .row {
+    padding: 10px 3px;
+  }
+  .panel {
+    padding: 13px;
+  }
+  .sectionhead {
+    margin: 12px 0;
+  }
+  .footer {
+    align-items: flex-start;
+  }
+}
