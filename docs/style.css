@@ -233,9 +233,6 @@ h2 {
   font-size: 13px;
   background: none;
 }
-.footer a {
-  text-underline-offset: 3px;
-}
 #stage {
   height: min(52vh, 480px);
   min-height: 235px;

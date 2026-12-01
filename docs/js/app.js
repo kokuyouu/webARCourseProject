@@ -26,10 +26,7 @@ function loadGuest() {
   return { completed: new Set(), code: newCode() };
 }
 let guest = loadGuest(),
-  practice = new Set(),
-  practiceCode = newCode(),
   remote = new Set(),
-  demo = false,
   active = null,
   state = null,
   display,
@@ -47,10 +44,9 @@ function notify(text) {
     toastTimer = setTimeout(() => (el("message").textContent = ""), 6500);
 }
 function completed() {
-  return demo ? practice : account.username ? remote : guest.completed;
+  return account.username ? remote : guest.completed;
 }
 function routeCode() {
-  if (demo) return practiceCode;
   if (!account.username) return guest.code;
   let hash = 2166136261;
   for (const ch of account.username)
@@ -60,7 +56,7 @@ function routeCode() {
 function route() {
   const done = completed();
   const fragments = routeCode();
-  el("count").textContent = (demo ? "Демо · " : "") + done.size + " / 5";
+  el("count").textContent = done.size + " / 5";
   el("profile").textContent = account.username || "Профиль";
   el("coreStatus").textContent =
     done.size === 5 ? "Ядро готово к запуску" : "Ядро отключено";
@@ -75,11 +71,9 @@ function route() {
       "</b><span>" +
       (done.has(s.id)
         ? "Ключ " + fragments[i] + " ✓"
-        : demo
-          ? "Открыть →"
-          : "Найти метку ↗") +
+        : "Найти метку ↗") +
       "</span>";
-    b.onclick = () => (demo ? startDemo(s) : startCamera(s));
+    b.onclick = () => startCamera(s);
     return b;
   });
   if (done.size === 5) {
@@ -118,7 +112,7 @@ function enter() {
   el("game").hidden = false;
   notify("");
   el("game").classList.toggle("cam", camera);
-  el("mode").textContent = demo ? "Деморежим" : "Камера";
+  el("mode").textContent = camera ? "Камера" : "Финал";
   display.move(el("viewport"));
   display.preview();
   el("back").disabled = false;
@@ -160,15 +154,7 @@ function station(s) {
   display.set(s.id, s.color, state);
   controls();
 }
-function startDemo(s) {
-  camera = false;
-  demo = true;
-  enter();
-  station(s);
-  el("tracking").textContent = "Стенд без камеры";
-}
 async function startCamera(preferred) {
-  demo = false;
   camera = true;
   tracked = false;
   active = null;
@@ -188,8 +174,8 @@ async function startCamera(preferred) {
     back();
     notify(
       e.name === "NotAllowedError"
-        ? "Доступ к камере закрыт. Разреши камеру в браузере или открой деморежим."
-        : "Камера недоступна. Проверь устройство или открой деморежим.",
+        ? "Доступ к камере закрыт. Разреши камеру в браузере и попробуй ещё раз."
+        : "Камера недоступна. Проверь подключение камеры и попробуй ещё раз.",
     );
   }
 }
@@ -254,10 +240,8 @@ async function saveWin() {
   el("back").disabled = true;
   controls();
   try {
-    if (!demo && account.username) {
+    if (account.username) {
       remote = valid((await account.progress("PUT", active.id)).completed);
-    } else if (demo) {
-      practice.add(active.id);
     } else {
       const latest = loadGuest();
       latest.completed.add(active.id);
@@ -335,7 +319,6 @@ el("authForm").onsubmit = async (e) => {
     );
     remote = valid((await account.progress()).completed);
     el("pass").value = "";
-    demo = false;
     el("account").close();
     back();
     notify("Прогресс профиля загружен");
@@ -353,7 +336,6 @@ el("logout").onclick = async () => {
   try {
     await account.logout();
     remote = new Set();
-    demo = false;
     profile();
   } catch (e) {
     el("authError").textContent = e.message;
@@ -372,21 +354,14 @@ el("reset").onclick = async () => {
   if (
     !confirm(
       "Сбросить прохождение " +
-        (demo
-          ? "деморежима"
-          : account.username
-            ? "профиля"
-            : "на этом устройстве") +
+        (account.username ? "профиля" : "на этом устройстве") +
         "?",
     )
   )
     return;
   sleepUI(true);
   try {
-    if (demo) {
-      practice.clear();
-      practiceCode = newCode();
-    } else if (account.username)
+    if (account.username)
       remote = valid((await account.progress("DELETE")).completed);
     else {
       localStorage.removeItem(key);
@@ -398,10 +373,6 @@ el("reset").onclick = async () => {
   } finally {
     sleepUI(false);
   }
-};
-el("demo").onclick = () => {
-  demo = true;
-  startDemo(stations.find((s) => !practice.has(s.id)) || stations[0]);
 };
 el("scan").onclick = () => startCamera();
 el("back").onclick = back;
@@ -419,7 +390,6 @@ async function boot() {
     scanner.ids = new Set(stations.map((s) => s.marker));
   } catch {
     el("scan").disabled = true;
-    el("demo").disabled = true;
     el("route").inert = true;
     notify(
       "Браузеру нужен WebGL 2. Включи аппаратное ускорение или открой сайт в другом браузере.",
